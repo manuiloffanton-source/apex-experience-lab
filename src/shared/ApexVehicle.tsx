@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { VEHICLE_MATERIALS } from '../core/palette';
+import { assetUrl } from '../core/assets';
 
 export interface ApexVehicleProps {
   position?: [number, number, number];
@@ -26,8 +27,8 @@ export interface ApexVehicleProps {
   onReady?: (group: THREE.Group) => void;
 }
 
-const MODEL_PATH = '/models/porsche-911.glb';
-const DRACO_PATH = '/draco/';
+const MODEL_PATH = assetUrl('models/porsche-911.glb');
+const DRACO_PATH = assetUrl('draco/');
 const TARGET_VEHICLE_LENGTH = 4.42;
 
 export function preloadApexVehicle() {

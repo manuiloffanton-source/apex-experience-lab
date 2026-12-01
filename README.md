@@ -2,11 +2,24 @@
 
 **Phase 01 — Experience Lab** (`Liquid Chrome / Photorealism / Immersive Automotive Experience`)
 
+### Live Site
+
+**https://manuiloffanton-source.github.io/apex-experience-lab/**
+
+- **Experience Lab Hub:** https://manuiloffanton-source.github.io/apex-experience-lab/
+- **Concept A — Emergence:** https://manuiloffanton-source.github.io/apex-experience-lab/emergence
+- **Concept B — Liquid Genesis:** https://manuiloffanton-source.github.io/apex-experience-lab/liquid-genesis
+- **Concept C — The Chrome Chamber:** https://manuiloffanton-source.github.io/apex-experience-lab/chrome-chamber
+
+---
+
+## Overview
+
 An experimental creative-development laboratory validating three isolated flagship web directions for the **APEX** luxury automotive detailing studio, built with React, TypeScript, Vite, Three.js, React Three Fiber, Drei, GSAP + ScrollTrigger, and Motion for React.
 
 ## Concepts
 
-- **Concept A — Emergence (`/emergence`)**: Pitch-dark obsidian studio where animated overhead `<Lightformer>` light blades reveal a 652k-triangle Liquid Chrome Porsche 911 Carrera 4S (991) strictly through moving reflections, framed against physically occluded spatial `APEX` typography.
+- **Concept A — Emergence (`/emergence`)**: Pitch-dark obsidian studio where animated overhead `<Lightformer>` light blades reveal a 652k-triangle Liquid Chrome **Porsche 911 Carrera 4S (991)** strictly through moving reflections, framed against physically occluded spatial `APEX` typography.
 - **Concept B — Liquid Genesis (`/liquid-genesis`)**: Sculptural twisted molten-chrome monolith with analytical finite-difference GLSL surface normals transitioning via a scroll-choreographed optical specular horizon match cut onto automotive coachwork.
 - **Concept C — The Chrome Chamber (`/chrome-chamber`)**: Monumental brutalist dark concrete & brushed graphite gallery vault with recessed linear skylight baffles, circular machined titanium plinth, calibrated obsidian mirror floor, and 5 curated architectural camera axes.
 

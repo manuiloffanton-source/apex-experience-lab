@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
+import { assetUrl } from '../core/assets';
 
 interface CinematicFallbackProps {
   conceptId: 'emergence' | 'liquid-genesis' | 'chrome-chamber';
@@ -13,19 +14,19 @@ const META: Record<
   emergence: {
     title: 'EMERGENCE',
     subtitle: 'Studio Light Blade & Silhouette Study',
-    image: '/fallbacks/emergence.png',
+    image: assetUrl('fallbacks/emergence.png'),
     spec: 'CINEMATIC STILL · 85MM · STUDIO LIGHT BLADE',
   },
   'liquid-genesis': {
     title: 'LIQUID GENESIS',
     subtitle: 'Molten Chrome Sculpture to Surface Continuity',
-    image: '/fallbacks/liquid-genesis.png',
+    image: assetUrl('fallbacks/liquid-genesis.png'),
     spec: 'CINEMATIC STILL · 100MM · SPECULAR CONTINUITY',
   },
   'chrome-chamber': {
     title: 'THE CHROME CHAMBER',
     subtitle: 'Brutalist Architectural Vault & Spatial Reflection',
-    image: '/fallbacks/chrome-chamber.png',
+    image: assetUrl('fallbacks/chrome-chamber.png'),
     spec: 'CINEMATIC STILL · 35MM · ARCHITECTURAL GALLERY',
   },
 };
