@@ -397,7 +397,29 @@ export function CinematicHUD({
             gap: 10,
           }}
         >
-          <div className="mono-label" style={{ fontSize: 9, color: 'var(--chrome)' }}>
+          <div
+            className="mono-label"
+            style={{
+              fontSize: 8.5,
+              writingMode: 'vertical-rl',
+              transform: 'rotate(180deg)',
+              color: 'var(--ice-white)',
+              opacity: 0.78,
+              marginBottom: 8,
+              textShadow: '0 1px 10px rgba(9, 11, 14, 0.95)',
+            }}
+          >
+            {activeAct.lens}
+          </div>
+
+          <div
+            className="mono-label"
+            style={{
+              fontSize: 9,
+              color: 'var(--ice-white)',
+              textShadow: '0 1px 10px rgba(9, 11, 14, 0.95)',
+            }}
+          >
             {String(Math.round(scrollProgress * 100)).padStart(2, '0')}%
           </div>
 
@@ -450,19 +472,6 @@ export function CinematicHUD({
                 </button>
               );
             })}
-          </div>
-
-          <div
-            className="mono-label"
-            style={{
-              fontSize: 8.5,
-              writingMode: 'vertical-rl',
-              transform: 'rotate(180deg)',
-              color: 'var(--titanium)',
-              marginTop: 6,
-            }}
-          >
-            {activeAct.lens}
           </div>
         </aside>
       )}

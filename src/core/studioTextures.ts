@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 
-// Deterministic lightweight hash for repeatable studio micro-textures
 function hash2d(x: number, y: number): number {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
   return s - Math.floor(s);
@@ -46,7 +45,6 @@ export function createStudioScrimTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, 512, 256);
 
-    // Horizontal silk frame fade
     const gradX = ctx.createLinearGradient(0, 0, 512, 0);
     gradX.addColorStop(0.0, 'rgba(0,0,0,0)');
     gradX.addColorStop(0.14, 'rgba(180,192,204,0.45)');
@@ -58,7 +56,6 @@ export function createStudioScrimTexture(): THREE.CanvasTexture {
     ctx.fillStyle = gradX;
     ctx.fillRect(0, 0, 512, 256);
 
-    // Vertical softbox edge feathering via multiply
     ctx.globalCompositeOperation = 'destination-in';
     const gradY = ctx.createLinearGradient(0, 0, 0, 256);
     gradY.addColorStop(0.0, 'rgba(255,255,255,0)');
@@ -76,31 +73,28 @@ export function createStudioScrimTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Seamless troweled dark architectural resin / studio slate floor roughness map.
- * Uses MirroredRepeatWrapping + periodic harmonic micro-variation so zero tile seams appear.
+ * Isotropic fine-grain matte studio concrete / poured epoxy resin floor roughness map.
+ * Completely eliminates periodic sinusoidal water-ripple artifacts at grazing camera angles.
  */
 export function createStudioFloorRoughnessMap(): THREE.CanvasTexture {
-  const size = 256;
+  const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const img = ctx.createImageData(size, size);
-    const tau = Math.PI * 2;
     for (let y = 0; y < size; y++) {
-      const v0 = (y / size) * tau;
       for (let x = 0; x < size; x++) {
-        const u0 = (x / size) * tau;
-        // Smooth strictly periodic multi-octave studio trowel texture (zero seams)
-        const wave =
-          Math.sin(u0 * 2 + Math.cos(v0 * 2)) * 0.35 +
-          Math.cos(u0 * 3 - v0 * 2) * 0.25 +
-          Math.sin(u0 * 5 + v0 * 4) * 0.16 +
-          Math.cos(u0 * 7 - v0 * 6) * 0.1;
-        const fine = (hash2d(x * 1.3, y * 1.9) - 0.5) * 0.16;
-        // Subtle matte-satin variation in 190..236 (~0.75..0.92 roughness)
-        const val = Math.round(Math.min(242, Math.max(182, 212 + wave * 18 + fine * 14)));
+        // Isotropic subtle mineral micro-aggregate with smooth mirror-safe border falloff
+        const u = x / size;
+        const v = y / size;
+        const edgeFade =
+          Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+        const macroCloud = (fbm(u * 4.0, v * 4.0, 3) - 0.5) * 14 * edgeFade;
+        const microGrain = (hash2d(x * 1.37, y * 2.13) - 0.5) * 16;
+        // High-refinement satin-matte resin range (216..244 -> ~0.85..0.96 roughness)
+        const val = Math.round(Math.min(246, Math.max(212, 229 + macroCloud + microGrain)));
         const idx = (y * size + x) * 4;
         img.data[idx] = val;
         img.data[idx + 1] = val;
@@ -113,19 +107,21 @@ export function createStudioFloorRoughnessMap(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.MirroredRepeatWrapping;
   tex.wrapT = THREE.MirroredRepeatWrapping;
-  tex.repeat.set(7, 7);
+  tex.repeat.set(5, 5);
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }
 
 /**
- * Subtle architectural board-formed dark concrete texture for The Chrome Chamber walls & columns.
+ * Architectural Tadao Ando inspired board-formed dark concrete textures
+ * with subtle horizontal panel joints and recessed tie-rod form cones.
  */
 export function createArchitecturalConcreteMap(): {
   map: THREE.CanvasTexture;
   roughnessMap: THREE.CanvasTexture;
 } {
-  const size = 256;
+  const size = 512;
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -140,18 +136,32 @@ export function createArchitecturalConcreteMap(): {
     const cImg = cCtx.createImageData(size, size);
     const rImg = rCtx.createImageData(size, size);
     for (let y = 0; y < size; y++) {
-      // Subtle horizontal formwork seam every 64px
-      const seam = y % 64 === 0 || y % 64 === 1 ? -5 : 0;
+      const panelBand = Math.floor(y / 128);
+      const bandTone = (panelBand % 2 === 0 ? 2 : -2);
+      const isSeamY = y % 128 === 0 || y % 128 === 1;
       for (let x = 0; x < size; x++) {
-        const n = fbm((x / size) * 6, (y / size) * 6, 4);
-        const grain = (hash2d(x, y) - 0.5) * 6;
-        const base = Math.max(12, Math.min(44, Math.round(19 + n * 14 + grain * 0.4 + seam)));
-        const rVal = Math.max(170, Math.min(245, Math.round(188 + n * 44 + grain)));
+        const isSeamX = x % 256 === 0;
+        const seam = isSeamY ? -14 : isSeamX ? -9 : 0;
+
+        // Subtle architectural concrete formwork tie-rod dimples
+        const localX = (x % 128) - 64;
+        const localY = (y % 128) - 64;
+        const distSq = localX * localX + localY * localY;
+        const tieRod = distSq < 22 ? -18 : distSq < 34 ? -6 : 0;
+
+        const n = fbm((x / size) * 5.5, (y / size) * 5.5, 4);
+        const grain = (hash2d(x, y) - 0.5) * 8;
+        // Richer cool architectural graphite concrete so grazing light reveals clear form & depth
+        const base = Math.max(
+          16,
+          Math.min(78, Math.round(38 + n * 24 + bandTone + grain * 0.45 + seam + tieRod))
+        );
+        const rVal = Math.max(175, Math.min(248, Math.round(202 + n * 34 + grain)));
         const idx = (y * size + x) * 4;
 
         cImg.data[idx] = base;
-        cImg.data[idx + 1] = base + 2;
-        cImg.data[idx + 2] = base + 5;
+        cImg.data[idx + 1] = base + 3;
+        cImg.data[idx + 2] = base + 7;
         cImg.data[idx + 3] = 255;
 
         rImg.data[idx] = rVal;
@@ -168,14 +178,78 @@ export function createArchitecturalConcreteMap(): {
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
   map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(2, 4);
+  map.repeat.set(2, 3);
+  map.anisotropy = 4;
 
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
   roughnessMap.wrapS = THREE.RepeatWrapping;
   roughnessMap.wrapT = THREE.RepeatWrapping;
-  roughnessMap.repeat.set(2, 4);
+  roughnessMap.repeat.set(2, 3);
+  roughnessMap.anisotropy = 4;
 
   return { map, roughnessMap };
+}
+
+/**
+ * Bespoke APEX brushed obsidian & titanium rear automotive show plate.
+ * Matches glTF UV orientation (flipY = false) to cleanly replace stock "3DC" plate.
+ */
+export function createApexShowPlateTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Deep brushed obsidian-graphite base
+    const bg = ctx.createLinearGradient(0, 0, 0, size);
+    bg.addColorStop(0, '#171C22');
+    bg.addColorStop(0.5, '#0D1014');
+    bg.addColorStop(1, '#090B0E');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // Horizontal subtle brushed titanium grain lines
+    ctx.fillStyle = 'rgba(196, 203, 210, 0.03)';
+    for (let y = 0; y < size; y += 3) {
+      ctx.fillRect(0, y, size, 1);
+    }
+
+    // Machined titanium outer perimeter hairline
+    ctx.strokeStyle = 'rgba(196, 203, 210, 0.42)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(22, 28, size - 44, size - 56);
+
+    // Inner subtle hairline accent
+    ctx.strokeStyle = 'rgba(104, 118, 128, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(32, 38, size - 64, size - 76);
+
+    // Monumental centered "APEX" show-plate typography
+    ctx.fillStyle = '#E8EEF4';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '500 106px "Space Grotesk", "Helvetica Neue", Arial, sans-serif';
+    const letters = ['A', 'P', 'E', 'X'];
+    const spacing = 92;
+    const startX = size / 2 - ((letters.length - 1) * spacing) / 2;
+    letters.forEach((ch, idx) => {
+      ctx.fillText(ch, startX + idx * spacing, 240);
+    });
+
+    // Subtle Atelier micro-mark below
+    ctx.fillStyle = 'rgba(196, 203, 210, 0.62)';
+    ctx.font = '400 22px "JetBrains Mono", monospace';
+    ctx.fillText('A T E L I E R  ·  9 1 1', size / 2, 336);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  // Critical: glTF meshes use flipY = false so texture sits right-side-up on the rear bumper
+  tex.flipY = false;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**

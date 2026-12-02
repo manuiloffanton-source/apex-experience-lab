@@ -4,7 +4,10 @@ import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { VEHICLE_MATERIALS } from '../core/palette';
 import { assetUrl } from '../core/assets';
-import { createMetallicFlakeNormalMap } from '../core/studioTextures';
+import {
+  createApexShowPlateTexture,
+  createMetallicFlakeNormalMap,
+} from '../core/studioTextures';
 
 export interface ApexVehicleProps {
   position?: [number, number, number];
@@ -65,12 +68,14 @@ export function ApexVehicle({
     offsetPos,
     softShadowTex,
     flakeNormalMap,
+    apexPlateTex,
   } = useMemo(() => {
     const clone = scene.clone(true);
     // In 3D Cars Studio's Turbo S asset, front nose points along +X -> rotate -90deg Y so nose faces +Z
     clone.rotation.y = -Math.PI / 2;
 
     const flakeNormal = createMetallicFlakeNormalMap();
+    const plateTex = createApexShowPlateTexture();
 
     // Multi-zone automotive contact shadow (underbody AO + heavy tire contact pads)
     const shadowCanvas = document.createElement('canvas');
@@ -321,6 +326,42 @@ export function ApexVehicle({
           metalness: 0.0,
           envMapIntensity: baseEnv,
         });
+      } else if (name === 'number_plate1') {
+        // Bespoke brushed obsidian & titanium APEX show plate (replaces stock 3DC plate)
+        baseEnv = 1.25;
+        role = 'detail';
+        upgraded = new THREE.MeshPhysicalMaterial({
+          name: 'APEX_ShowPlate',
+          map: plateTex,
+          metalness: 0.65,
+          roughness: 0.28,
+          clearcoat: 0.7,
+          clearcoatRoughness: 0.1,
+          envMapIntensity: baseEnv,
+        });
+      } else if (
+        name === 'leather_perforated' ||
+        name === 'leather_seam' ||
+        name === 'leather_int' ||
+        name === 'pl_leather_int' ||
+        name === 'upholstery' ||
+        name === 'belts' ||
+        name === 'rug_interior'
+      ) {
+        // Cold Porsche Slate Anthracite / Obsidian interior leather (preserves original normal/roughness maps)
+        baseEnv = 0.45;
+        role = 'detail';
+        const isStitchOrBelt = name === 'belts' || name === 'leather_seam';
+        upgraded = new THREE.MeshStandardMaterial({
+          name: `APEX_ColdInterior_${orig.name}`,
+          color: new THREE.Color(isStitchOrBelt ? '#282F38' : '#181C22'),
+          normalMap: stdOrig.normalMap ?? null,
+          normalScale: new THREE.Vector2(1.0, 1.0),
+          roughnessMap: stdOrig.roughnessMap ?? null,
+          roughness: name === 'rug_interior' ? 0.92 : 0.72,
+          metalness: 0.06,
+          envMapIntensity: baseEnv,
+        });
       } else if (name === 'bl_pl__gl_int_ext') {
         baseEnv = 1.45;
         role = 'detail';
@@ -392,6 +433,7 @@ export function ApexVehicle({
       offsetPos: offset,
       softShadowTex: softShadow,
       flakeNormalMap: flakeNormal,
+      apexPlateTex: plateTex,
     };
   }, [scene]);
 
@@ -426,8 +468,9 @@ export function ApexVehicle({
       managedMaterials.forEach((r) => r.material.dispose());
       softShadowTex.dispose();
       flakeNormalMap.dispose();
+      apexPlateTex.dispose();
     };
-  }, [managedMaterials, softShadowTex, flakeNormalMap, onReady]);
+  }, [managedMaterials, softShadowTex, flakeNormalMap, apexPlateTex, onReady]);
 
   // Keep hook signature consistent for future wheel-spin choreography
   useFrame(() => {

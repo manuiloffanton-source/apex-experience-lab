@@ -308,7 +308,7 @@ export default function CinematicConcept({
           <SceneCanvas
             conceptId="emergence"
             quality={resolvedQuality}
-            cameraPosition={viewport.isMobile ? [0.22, 1.42, 8.45] : [0.28, 1.12, 5.45]}
+            cameraPosition={viewport.isMobile ? [0.0, 1.24, 8.65] : [0.0, 0.96, 5.95]}
             cameraFov={viewport.isMobile ? 45 : 34}
             toneMappingExposure={1.16}
             backgroundColor="#090B0E"
