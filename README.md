@@ -4,7 +4,8 @@
 
 ### Live Publications
 
-- **Phase 02.1 — Concept D (`Luxury Refinement`, latest standalone preview):** https://manuiloffanton-source.github.io/apex-experience-lab/phase-02-1/
+- **Phase 02.2 — Photorealism Lab (4 Real-World Environments × 4 Factory Paints, NEW):** https://manuiloffanton-source.github.io/apex-experience-lab/phase-02-2/
+- **Phase 02.1 — Concept D (`Luxury Refinement`, preserved):** https://manuiloffanton-source.github.io/apex-experience-lab/phase-02-1/
 - **Phase 02 — Concept D (`The Art of Perfection`, control baseline):** https://manuiloffanton-source.github.io/apex-experience-lab/phase-02/
 - **Phase 01 — Experience Lab Hub (preserved):** https://manuiloffanton-source.github.io/apex-experience-lab/
   - **Concept A — Emergence:** https://manuiloffanton-source.github.io/apex-experience-lab/emergence

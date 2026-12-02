@@ -6,8 +6,10 @@ import { VEHICLE_MATERIALS } from '../core/palette';
 import { assetUrl } from '../core/assets';
 import {
   createApexShowPlateTexture,
+  createClearcoatOrangePeelNormalMap,
   createMetallicFlakeNormalMap,
 } from '../core/studioTextures';
+import type { PaintPresetConfig } from '../concepts/photorealism-lab/paintCatalog';
 
 export interface ApexVehicleProps {
   position?: [number, number, number];
@@ -25,6 +27,10 @@ export interface ApexVehicleProps {
   bodyRoughness?: number;
   /** Ground contact shadow opacity */
   aoOpacity?: number;
+  /** Phase 02.2: physically calibrated multi-coat factory paint preset */
+  paintPreset?: PaintPresetConfig;
+  /** Phase 02.2: enables photographic physical material tuning (PCCB yellow calipers, dielectric glass, tight tire AO) */
+  photorealMode?: boolean;
   /** Visible toggle */
   visible?: boolean;
   /** Callback when cloned scene is ready */
@@ -55,6 +61,8 @@ export function ApexVehicle({
   wheelSpeed = 0,
   bodyRoughness = 0.175,
   aoOpacity = 0.94,
+  paintPreset,
+  photorealMode = false,
   visible = true,
   onReady,
 }: ApexVehicleProps) {
@@ -68,16 +76,18 @@ export function ApexVehicle({
     offsetPos,
     softShadowTex,
     flakeNormalMap,
+    clearcoatNormalMap,
     apexPlateTex,
   } = useMemo(() => {
     const clone = scene.clone(true);
     // In 3D Cars Studio's Turbo S asset, front nose points along +X -> rotate -90deg Y so nose faces +Z
     clone.rotation.y = -Math.PI / 2;
 
-    const flakeNormal = createMetallicFlakeNormalMap();
+    const flakeNormal = createMetallicFlakeNormalMap(photorealMode ? 68 : 36);
+    const orangePeelNormal = photorealMode ? createClearcoatOrangePeelNormalMap(26) : null;
     const plateTex = createApexShowPlateTexture();
 
-    // Multi-zone automotive contact shadow (underbody AO + heavy tire contact pads)
+    // Multi-zone automotive contact shadow (photorealMode uses tight real-scale 992 Turbo S footprint!)
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 512;
     shadowCanvas.height = 512;
@@ -85,31 +95,67 @@ export function ApexVehicle({
     if (sctx) {
       sctx.clearRect(0, 0, 512, 512);
 
-      // Soft chassis ambient occlusion ellipse
-      const bodyGrad = sctx.createRadialGradient(256, 256, 26, 256, 256, 232);
-      bodyGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.92)');
-      bodyGrad.addColorStop(0.42, 'rgba(0, 0, 0, 0.72)');
-      bodyGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0.22)');
-      bodyGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
-      sctx.fillStyle = bodyGrad;
-      sctx.fillRect(0, 0, 512, 512);
+      if (photorealMode) {
+        // Tight physically proportioned 992 Turbo S underbody AO cavern (2.36m x 4.88m plane)
+        sctx.save();
+        sctx.translate(256, 256);
+        sctx.scale(0.82, 1.0);
+        const bodyGrad = sctx.createRadialGradient(0, 0, 28, 0, 0, 224);
+        bodyGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.94)');
+        bodyGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.80)');
+        bodyGrad.addColorStop(0.78, 'rgba(0, 0, 0, 0.28)');
+        bodyGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        sctx.fillStyle = bodyGrad;
+        sctx.fillRect(-256, -256, 512, 512);
+        sctx.restore();
 
-      // Four heavy grounded wheel contact patches
-      const tireCenters: [number, number][] = [
-        [148, 146],
-        [364, 146],
-        [144, 368],
-        [368, 368],
-      ];
-      for (const [tx, ty] of tireCenters) {
-        const tg = sctx.createRadialGradient(tx, ty, 6, tx, ty, 54);
-        tg.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
-        tg.addColorStop(0.55, 'rgba(0, 0, 0, 0.55)');
-        tg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        sctx.fillStyle = tg;
-        sctx.beginPath();
-        sctx.arc(tx, ty, 54, 0, Math.PI * 2);
-        sctx.fill();
+        // Four razor-tight tire contact occlusion footprints matching real 992 wheelbase (2.45m) & track (1.58m/1.60m)
+        const tirePatches: [number, number, number, number][] = [
+          [94, 124, 34, 48],
+          [418, 124, 34, 48],
+          [88, 384, 38, 52],
+          [424, 384, 38, 52],
+        ];
+        for (const [tx, ty, rx, ry] of tirePatches) {
+          sctx.save();
+          sctx.translate(tx, ty);
+          sctx.scale(1, ry / rx);
+          const tg = sctx.createRadialGradient(0, 0, 4, 0, 0, rx);
+          tg.addColorStop(0, 'rgba(0, 0, 0, 0.98)');
+          tg.addColorStop(0.5, 'rgba(0, 0, 0, 0.78)');
+          tg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          sctx.fillStyle = tg;
+          sctx.beginPath();
+          sctx.arc(0, 0, rx, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.restore();
+        }
+      } else {
+        // Legacy Phase 01 / 02 studio shadow footprint (preserved unchanged)
+        const bodyGrad = sctx.createRadialGradient(256, 256, 26, 256, 256, 232);
+        bodyGrad.addColorStop(0.0, 'rgba(0, 0, 0, 0.92)');
+        bodyGrad.addColorStop(0.42, 'rgba(0, 0, 0, 0.72)');
+        bodyGrad.addColorStop(0.72, 'rgba(0, 0, 0, 0.22)');
+        bodyGrad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        sctx.fillStyle = bodyGrad;
+        sctx.fillRect(0, 0, 512, 512);
+
+        const tireCenters: [number, number][] = [
+          [148, 146],
+          [364, 146],
+          [144, 368],
+          [368, 368],
+        ];
+        for (const [tx, ty] of tireCenters) {
+          const tg = sctx.createRadialGradient(tx, ty, 6, tx, ty, 54);
+          tg.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
+          tg.addColorStop(0.55, 'rgba(0, 0, 0, 0.55)');
+          tg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          sctx.fillStyle = tg;
+          sctx.beginPath();
+          sctx.arc(tx, ty, 54, 0, Math.PI * 2);
+          sctx.fill();
+        }
       }
     }
     const softShadow = new THREE.CanvasTexture(shadowCanvas);
@@ -134,23 +180,34 @@ export function ApexVehicle({
       let baseEnv = 1.05;
 
       if (name === 'body_main') {
-        // Authentic Porsche GT Silver Metallic / Liquid Chrome multi-coat automotive lacquer
-        baseEnv = 1.55;
+        // Authentic Porsche multi-coat automotive lacquer (supports dynamic paintPreset in Photorealism Lab)
+        baseEnv = photorealMode ? (paintPreset?.envMapIntensity ?? 1.2) : 1.55;
         role = 'body';
         upgraded = new THREE.MeshPhysicalMaterial({
           name: 'APEX_PorscheGTSilverChrome',
-          color: new THREE.Color('#C8D0D8'),
-          metalness: 0.76,
-          roughness: bodyRoughness,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.022,
+          color: new THREE.Color(paintPreset?.color ?? '#C8D0D8'),
+          metalness: paintPreset?.metalness ?? 0.76,
+          roughness: paintPreset?.roughness ?? bodyRoughness,
+          clearcoat: paintPreset?.clearcoat ?? 1.0,
+          clearcoatRoughness: paintPreset?.clearcoatRoughness ?? 0.022,
+          ior: paintPreset?.ior ?? 1.52,
+          specularIntensity: paintPreset?.specularIntensity ?? 1.0,
+          specularColor: new THREE.Color(paintPreset?.specularColor ?? '#F3F6FA'),
           normalMap: flakeNormal,
-          normalScale: new THREE.Vector2(0.015, 0.015),
+          normalScale: new THREE.Vector2(
+            paintPreset?.flakeNormalScale ?? 0.015,
+            paintPreset?.flakeNormalScale ?? 0.015
+          ),
+          clearcoatNormalMap: orangePeelNormal,
+          clearcoatNormalScale: new THREE.Vector2(
+            paintPreset?.clearcoatNormalScale ?? 0.011,
+            paintPreset?.clearcoatNormalScale ?? 0.011
+          ),
           envMapIntensity: baseEnv,
           reflectivity: 1.0,
-          sheen: 0.16,
-          sheenRoughness: 0.32,
-          sheenColor: new THREE.Color('#E8EEF5'),
+          sheen: paintPreset?.sheen ?? 0.16,
+          sheenRoughness: paintPreset?.sheenRoughness ?? 0.32,
+          sheenColor: new THREE.Color(paintPreset?.sheenColor ?? '#E8EEF5'),
         });
       } else if (
         name === 'rim_chrome' ||
@@ -186,39 +243,41 @@ export function ApexVehicle({
         role = 'detail';
         upgraded = new THREE.MeshPhysicalMaterial({
           name: 'APEX_PCCBRotor',
-          color: new THREE.Color('#959EA8'),
+          color: new THREE.Color(photorealMode ? '#525861' : '#959EA8'),
           map: stdOrig.map ?? null,
           normalMap: stdOrig.normalMap ?? null,
           roughnessMap: stdOrig.roughnessMap ?? null,
-          metalness: 0.88,
-          roughness: 0.32,
+          metalness: photorealMode ? 0.64 : 0.88,
+          roughness: photorealMode ? 0.38 : 0.32,
           envMapIntensity: baseEnv,
         });
       } else if (name === 'brakes') {
-        baseEnv = 1.25;
+        baseEnv = photorealMode ? 1.15 : 1.25;
         role = 'detail';
         upgraded = new THREE.MeshPhysicalMaterial({
           name: 'APEX_TurboSCaliper',
-          color: new THREE.Color('#4B5560'),
-          metalness: 0.78,
-          roughness: 0.22,
-          clearcoat: 0.9,
-          clearcoatRoughness: 0.06,
+          // Authentic Porsche PCCB Speed Yellow caliper in Photorealism Lab; titanium grey in Phase 01/02
+          color: new THREE.Color(photorealMode ? '#DCA70E' : '#4B5560'),
+          metalness: photorealMode ? 0.24 : 0.78,
+          roughness: photorealMode ? 0.2 : 0.22,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
           envMapIntensity: baseEnv,
         });
       } else if (name === 'windows') {
-        baseEnv = 1.75;
+        baseEnv = photorealMode ? 2.1 : 1.75;
         role = 'glass';
         upgraded = new THREE.MeshPhysicalMaterial({
           name: 'APEX_PorscheGlass',
-          color: new THREE.Color('#0C1117'),
-          metalness: 0.08,
-          roughness: 0.025,
+          color: new THREE.Color(photorealMode ? '#090F15' : '#0C1117'),
+          metalness: photorealMode ? 0.0 : 0.08,
+          roughness: 0.02,
           transparent: true,
-          opacity: 0.62,
+          opacity: photorealMode ? 0.56 : 0.62,
           ior: 1.52,
+          reflectivity: 1.0,
           clearcoat: 1.0,
-          clearcoatRoughness: 0.015,
+          clearcoatRoughness: 0.012,
           envMapIntensity: baseEnv,
           depthWrite: false,
         });
@@ -303,19 +362,34 @@ export function ApexVehicle({
           envMapIntensity: baseEnv,
         });
       } else if (name === 'tires') {
-        baseEnv = 0.45;
+        baseEnv = photorealMode ? 0.38 : 0.45;
         role = 'detail';
-        upgraded = new THREE.MeshStandardMaterial({
-          name: 'APEX_TireRubber',
-          color: new THREE.Color('#171A1F'),
-          map: stdOrig.map ?? null,
-          normalMap: stdOrig.normalMap ?? null,
-          normalScale: new THREE.Vector2(1.15, 1.15),
-          roughnessMap: stdOrig.roughnessMap ?? null,
-          roughness: 0.85,
-          metalness: 0.04,
-          envMapIntensity: baseEnv,
-        });
+        upgraded = photorealMode
+          ? new THREE.MeshPhysicalMaterial({
+              name: 'APEX_MichelinPS4S_Rubber',
+              color: new THREE.Color('#1E2125'),
+              map: stdOrig.map ?? null,
+              normalMap: stdOrig.normalMap ?? null,
+              normalScale: new THREE.Vector2(1.25, 1.25),
+              roughnessMap: stdOrig.roughnessMap ?? null,
+              roughness: 0.8,
+              metalness: 0.02,
+              sheen: 0.22,
+              sheenRoughness: 0.78,
+              sheenColor: new THREE.Color('#3B4047'),
+              envMapIntensity: baseEnv,
+            })
+          : new THREE.MeshStandardMaterial({
+              name: 'APEX_TireRubber',
+              color: new THREE.Color('#171A1F'),
+              map: stdOrig.map ?? null,
+              normalMap: stdOrig.normalMap ?? null,
+              normalScale: new THREE.Vector2(1.15, 1.15),
+              roughnessMap: stdOrig.roughnessMap ?? null,
+              roughness: 0.85,
+              metalness: 0.04,
+              envMapIntensity: baseEnv,
+            });
       } else if (name === 'invisible_all') {
         baseEnv = 0.08;
         role = 'detail';
@@ -433,19 +507,40 @@ export function ApexVehicle({
       offsetPos: offset,
       softShadowTex: softShadow,
       flakeNormalMap: flakeNormal,
+      clearcoatNormalMap: orangePeelNormal,
       apexPlateTex: plateTex,
     };
-  }, [scene]);
+  }, [scene, photorealMode]);
 
-  // Dynamic lighting/reveal prop updates without rebuilding meshes
+  // Dynamic lighting/reveal & multi-coat paint updates without rebuilding meshes
   useEffect(() => {
     for (const rec of managedMaterials) {
       const mat = rec.material as THREE.MeshPhysicalMaterial;
+      if (rec.role === 'body' && paintPreset) {
+        rec.baseEnvIntensity = paintPreset.envMapIntensity;
+        mat.color.set(paintPreset.color);
+        mat.metalness = paintPreset.metalness;
+        mat.roughness = paintPreset.roughness;
+        mat.clearcoat = paintPreset.clearcoat;
+        mat.clearcoatRoughness = paintPreset.clearcoatRoughness;
+        mat.ior = paintPreset.ior;
+        mat.specularIntensity = paintPreset.specularIntensity;
+        mat.specularColor.set(paintPreset.specularColor);
+        mat.sheen = paintPreset.sheen;
+        mat.sheenRoughness = paintPreset.sheenRoughness;
+        mat.sheenColor.set(paintPreset.sheenColor);
+        mat.normalScale.set(paintPreset.flakeNormalScale, paintPreset.flakeNormalScale);
+        mat.clearcoatNormalScale.set(
+          paintPreset.clearcoatNormalScale,
+          paintPreset.clearcoatNormalScale
+        );
+        mat.needsUpdate = true;
+      } else if (rec.role === 'body') {
+        mat.roughness = bodyRoughness;
+      }
+
       if ('envMapIntensity' in mat) {
         mat.envMapIntensity = rec.baseEnvIntensity * envIntensity;
-      }
-      if (rec.role === 'body') {
-        mat.roughness = bodyRoughness;
       }
       if (rec.role === 'headlight') {
         mat.emissiveIntensity =
@@ -457,7 +552,14 @@ export function ApexVehicle({
         mat.emissiveIntensity = taillightIntensity;
       }
     }
-  }, [managedMaterials, envIntensity, headlightIntensity, taillightIntensity, bodyRoughness]);
+  }, [
+    managedMaterials,
+    envIntensity,
+    headlightIntensity,
+    taillightIntensity,
+    bodyRoughness,
+    paintPreset,
+  ]);
 
   // Clean GPU resource disposal on route unmount
   useEffect(() => {
@@ -468,9 +570,17 @@ export function ApexVehicle({
       managedMaterials.forEach((r) => r.material.dispose());
       softShadowTex.dispose();
       flakeNormalMap.dispose();
+      clearcoatNormalMap?.dispose();
       apexPlateTex.dispose();
     };
-  }, [managedMaterials, softShadowTex, flakeNormalMap, apexPlateTex, onReady]);
+  }, [
+    managedMaterials,
+    softShadowTex,
+    flakeNormalMap,
+    clearcoatNormalMap,
+    apexPlateTex,
+    onReady,
+  ]);
 
   // Keep hook signature consistent for future wheel-spin choreography
   useFrame(() => {
@@ -490,13 +600,13 @@ export function ApexVehicle({
         position={offsetPos}
         scale={normalizedScale}
       />
-      {/* Heavy multi-zone contact shadow (underbody AO + 4 tire contact pads) */}
+      {/* Multi-zone underbody AO & grounded 4-tire contact shadow */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0.003, 0]}
+        position={[0, 0.002, 0]}
         renderOrder={1}
       >
-        <planeGeometry args={[3.3, 5.95]} />
+        <planeGeometry args={photorealMode ? [2.36, 4.88] : [3.3, 5.95]} />
         <meshBasicMaterial
           map={softShadowTex}
           transparent

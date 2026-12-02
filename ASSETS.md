@@ -33,6 +33,20 @@ This document catalogs every visual asset evaluated and integrated into **APEX �
 | **Studio Small 09 (Reference HDRI)** | Poly Haven (`public/hdri/studio_small_09_1k.hdr`, **CC0 1.0**) | Retained as verified CC0 studio reference asset. |
 | **Liquid Chrome Transition Ribbon** | `src/concepts/cinematic/LiquidChromeBlade.tsx` (procedural GLSL) | Sculpted aerodynamic metallic ribbon with analytical finite-difference normals bridging Act 03 → Act 04. |
 | **Optional Ambient Soundscape** | `src/concepts/cinematic/soundscape.ts` (procedural Web Audio API) | Zero-dependency royalty-free low-frequency architectural room tone, scroll-velocity air shimmer, and damped titanium act chimes (OFF by default). |
+| **Clearcoat Orange-Peel Micro-Normal** | `src/core/studioTextures.ts` (procedural) | Ultra-subtle factory Stuttgart clearcoat surface micro-waviness (`clearcoatNormalMap`) breaking sterile CGI mirror highlights. |
+
+---
+
+## 2B. Phase 02.2 — Photorealism Lab Real-World 2K CC0 HDRIs (On-Demand)
+
+All four photographic 360° HDRIs are sourced from **Poly Haven** under **CC0 1.0 Public Domain** (free for commercial and portfolio use with zero attribution restrictions) and loaded strictly on-demand with deterministic GPU `dispose()` on environment switch:
+
+| Environment | Asset Name | Local Path & Size | Dynamic Range | Author & Source | License |
+| --- | --- | --- | --- | --- | --- |
+| **A — Architectural Luxury** | Modern Buildings 2 (2K) | `public/hdri/modern_buildings_2_2k.hdr` (`6.2 MB`) | `27 EV` unclipped | Alexander Scholten — https://polyhaven.com/a/modern_buildings_2 | **CC0 1.0 Public Domain** |
+| **B — Beyond the Horizon** | Camdeboo Road (2K) | `public/hdri/camdeboo_road_2k.hdr` (`5.9 MB`) | `22 EV` unclipped | Dario Barresi & Jarod Guest — https://polyhaven.com/a/camdeboo_road | **CC0 1.0 Public Domain** |
+| **C — Editorial Studio** | Monochrome Studio 04 (2K) | `public/hdri/monochrome_studio_04_2k.hdr` (`6.0 MB`) | `12 EV` unclipped | Grzegorz Wronkowski — https://polyhaven.com/a/monochrome_studio_04 | **CC0 1.0 Public Domain** |
+| **D — Blue Hour** | Neuer Zollhof (2K) | `public/hdri/neuer_zollhof_2k.hdr` (`5.6 MB`) | `16 EV` unclipped | Greg Zaal — https://polyhaven.com/a/neuer_zollhof | **CC0 1.0 Public Domain** |
 
 ---
 

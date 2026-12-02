@@ -255,8 +255,8 @@ export function createApexShowPlateTexture(): THREE.CanvasTexture {
 /**
  * Fine automotive metallic flake micro-normal texture (sits beneath clearcoat).
  */
-export function createMetallicFlakeNormalMap(): THREE.CanvasTexture {
-  const size = 128;
+export function createMetallicFlakeNormalMap(repeat = 36): THREE.CanvasTexture {
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -265,11 +265,14 @@ export function createMetallicFlakeNormalMap(): THREE.CanvasTexture {
     const img = ctx.createImageData(size, size);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const rx = (hash2d(x * 3.1, y * 7.3) - 0.5) * 42;
-        const ry = (hash2d(x * 9.7, y * 2.9) - 0.5) * 42;
+        // Distinct microscopic aluminum/mica crystal facets with varying tilt angles
+        const sparkle = hash2d(x * 11.3 + 5.7, y * 17.9 + 2.3);
+        const amp = sparkle > 0.72 ? 68 : 28;
+        const rx = (hash2d(x * 3.1, y * 7.3) - 0.5) * amp;
+        const ry = (hash2d(x * 9.7, y * 2.9) - 0.5) * amp;
         const idx = (y * size + x) * 4;
-        img.data[idx] = Math.round(128 + rx);
-        img.data[idx + 1] = Math.round(128 + ry);
+        img.data[idx] = Math.max(0, Math.min(255, Math.round(128 + rx)));
+        img.data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + ry)));
         img.data[idx + 2] = 255;
         img.data[idx + 3] = 255;
       }
@@ -279,7 +282,61 @@ export function createMetallicFlakeNormalMap(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(36, 36);
+  tex.repeat.set(repeat, repeat);
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Ultra-subtle factory Stuttgart clearcoat micro-waviness ("orange peel") normal map.
+ * Breaks mathematically sterile CGI mirror lines just enough to read as real hand-polished urethane lacquer.
+ */
+export function createClearcoatOrangePeelNormalMap(repeat = 24): THREE.CanvasTexture {
+  const size = 256;
+  const heights = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Seamless periodic tile via trig domain mapping
+      const u = (x / size) * Math.PI * 2;
+      const v = (y / size) * Math.PI * 2;
+      const h =
+        Math.sin(u * 4 + Math.cos(v * 3) * 1.4) * 0.35 +
+        Math.cos(v * 5 - Math.sin(u * 4) * 1.2) * 0.35 +
+        Math.sin((u + v) * 6) * 0.18 +
+        Math.cos((u - v) * 7) * 0.12;
+      heights[y * size + x] = h;
+    }
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const img = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++) {
+      const ym = (y - 1 + size) % size;
+      const yp = (y + 1) % size;
+      for (let x = 0; x < size; x++) {
+        const xm = (x - 1 + size) % size;
+        const xp = (x + 1) % size;
+        const dx = (heights[y * size + xp] - heights[y * size + xm]) * 0.5;
+        const dy = (heights[yp * size + x] - heights[ym * size + x]) * 0.5;
+        const idx = (y * size + x) * 4;
+        img.data[idx] = Math.max(0, Math.min(255, Math.round(128 - dx * 52)));
+        img.data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 - dy * 52)));
+        img.data[idx + 2] = 255;
+        img.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeat, repeat);
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }

@@ -17,6 +17,9 @@ const ChromeChamberConcept = lazy(
 const CinematicConcept = lazy(
   () => import('./concepts/cinematic/CinematicConcept')
 );
+const PhotorealismLabPage = lazy(
+  () => import('./concepts/photorealism-lab/PhotorealismLabPage')
+);
 
 function RouteLoadingScreen() {
   return (
@@ -59,7 +62,7 @@ export function App() {
     [qualityMode, viewport.isMobile, viewport.prefersReducedMotion, webglSupported]
   );
 
-  const defaultToCinematic = import.meta.env.VITE_DEFAULT_ROUTE === '/cinematic';
+  const defaultRoute = import.meta.env.VITE_DEFAULT_ROUTE;
 
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -68,7 +71,9 @@ export function App() {
           <Route
             path="/"
             element={
-              defaultToCinematic ? (
+              defaultRoute === '/photorealism-lab' ? (
+                <Navigate to="/photorealism-lab" replace />
+              ) : defaultRoute === '/cinematic' ? (
                 <Navigate to="/cinematic" replace />
               ) : (
                 <LabIndex
@@ -128,6 +133,17 @@ export function App() {
             path="/cinematic"
             element={
               <CinematicConcept
+                qualityMode={qualityMode}
+                resolvedQuality={resolvedQuality}
+                onQualityChange={setQualityMode}
+                viewport={viewport}
+              />
+            }
+          />
+          <Route
+            path="/photorealism-lab"
+            element={
+              <PhotorealismLabPage
                 qualityMode={qualityMode}
                 resolvedQuality={resolvedQuality}
                 onQualityChange={setQualityMode}
