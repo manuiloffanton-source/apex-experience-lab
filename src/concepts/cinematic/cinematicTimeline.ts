@@ -79,7 +79,7 @@ export const CINEMATIC_ACTS: CinematicActMeta[] = [
     start: 0.8,
     end: 1.0,
     jumpTarget: 1.0,
-    lens: '28MM · ARCHITECTURAL GALLERY',
+    lens: '35MM · OBSIDIAN FINALE',
   },
 ];
 
@@ -117,9 +117,9 @@ const DESKTOP_KEYFRAMES: KeyframeNode[] = [
   { t: 0.63, pos: [3.62, 0.78, -0.78], target: [0.38, 0.48, -0.78], fov: 32 },
   { t: 0.7, pos: [3.52, 0.96, -3.78], target: [0.0, 0.46, -1.05], fov: 33 },
   { t: 0.78, pos: [2.05, 1.04, -4.78], target: [0.0, 0.54, -1.28], fov: 34 },
-  { t: 0.85, pos: [5.55, 1.52, -3.35], target: [0.0, 0.32, -0.2], fov: 37 },
-  { t: 0.93, pos: [6.05, 1.62, 3.25], target: [0.0, 0.62, -0.15], fov: 39 },
-  { t: 1.0, pos: [5.15, 1.54, 7.85], target: [0.0, 0.88, -0.55], fov: 41 },
+  { t: 0.85, pos: [5.35, 1.44, -3.35], target: [0.0, 0.34, -0.18], fov: 36 },
+  { t: 0.93, pos: [5.65, 1.48, 3.15], target: [0.0, 0.44, -0.1], fov: 36 },
+  { t: 1.0, pos: [4.65, 1.32, 6.75], target: [0.0, 0.42, -0.18], fov: 36 },
 ];
 
 /**
@@ -139,9 +139,9 @@ const MOBILE_KEYFRAMES: KeyframeNode[] = [
   { t: 0.63, pos: [5.45, 0.98, -0.78], target: [0.35, 0.54, -0.72], fov: 42 },
   { t: 0.7, pos: [6.55, 1.66, -8.55], target: [0.0, 0.54, -0.45], fov: 46 },
   { t: 0.78, pos: [3.85, 1.66, -9.05], target: [0.0, 0.58, -0.65], fov: 46 },
-  { t: 0.85, pos: [5.85, 2.02, -8.05], target: [0.0, 0.5, -0.18], fov: 49 },
-  { t: 0.93, pos: [7.15, 2.08, 4.95], target: [0.0, 0.68, -0.1], fov: 48 },
-  { t: 1.0, pos: [6.25, 2.02, 10.65], target: [0.0, 0.86, -0.35], fov: 48 },
+  { t: 0.85, pos: [5.85, 1.92, -7.85], target: [0.0, 0.48, -0.18], fov: 48 },
+  { t: 0.93, pos: [6.95, 1.96, 4.75], target: [0.0, 0.56, -0.1], fov: 47 },
+  { t: 1.0, pos: [5.75, 1.72, 9.65], target: [0.0, 0.52, -0.15], fov: 46 },
 ];
 
 export interface SplineRig {

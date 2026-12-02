@@ -7,7 +7,6 @@ import { ResolvedQuality } from '../../core/quality';
 import { ViewportState } from '../../core/useViewport';
 import { createStudioScrimTexture } from '../../core/studioTextures';
 import { AtelierEnvironment } from './AtelierEnvironment';
-import { LiquidChromeBlade } from './LiquidChromeBlade';
 import { evaluateCinematicState } from './cinematicTimeline';
 
 interface CinematicSceneProps {
@@ -113,8 +112,6 @@ export function CinematicScene({
 
   const apexOpacityRef = useRef(0.85);
   const atelierRevealRef = useRef(0);
-  const liquidProgressRef = useRef(0);
-  const liquidOpacityRef = useRef(0);
 
   const [vehicleEnv, setVehicleEnv] = useState(0.88);
   const [headlightVal, setHeadlightVal] = useState(1.8);
@@ -198,8 +195,6 @@ export function CinematicScene({
 
     apexOpacityRef.current = evalState.apexBackdropOpacity;
     atelierRevealRef.current = evalState.atelierReveal;
-    liquidProgressRef.current = evalState.liquidBladeProgress;
-    liquidOpacityRef.current = evalState.liquidBladeOpacity;
 
     // Dynamic chiaroscuro -> studio canopy silk softbox evolution
     if (overheadScrimRef.current) {
@@ -373,13 +368,6 @@ export function CinematicScene({
         headlightIntensity={headlightVal}
         taillightIntensity={taillightVal}
         aoOpacity={0.95}
-      />
-
-      {/* Sculptural Twin-Fold Liquid Chrome Aerodynamic Ribbon Transition (peaks at 50%) */}
-      <LiquidChromeBlade
-        progressRef={liquidProgressRef}
-        opacityRef={liquidOpacityRef}
-        reducedMotion={viewport.prefersReducedMotion}
       />
     </>
   );
