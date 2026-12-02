@@ -15,6 +15,17 @@ interface LabIndexProps {
 
 const EXPERIMENTS = [
   {
+    index: '04',
+    code: 'CONCEPT D · PHASE 02',
+    title: 'THE ART OF PERFECTION',
+    path: '/cinematic',
+    method: '6-ACT SCROLL CINEMATOGRAPHY · ATELIER FINALE',
+    lens: '28MM – 85MM SPLINE',
+    summary:
+      'Flagship scroll-driven automotive commercial film across six continuous acts: light awakening, crouched perspective, macro liquid-chrome surface, wheel precision, crimson rear character, and monumental brutalist Atelier.',
+    spec: 'Quaternion Spline Rig · Dedicated Mobile Direction · Optional Ambient Sound',
+  },
+  {
     index: '01',
     code: 'CONCEPT A',
     title: 'EMERGENCE',
@@ -326,7 +337,7 @@ export function LabIndex({
                           color: 'var(--titanium)',
                         }}
                       >
-                        {exp.index} / 03
+                        {exp.index} / 04
                       </span>
                       <span className="mono-label" style={{ color: 'var(--chrome)' }}>
                         {exp.code}

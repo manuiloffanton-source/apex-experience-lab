@@ -12,6 +12,8 @@ interface SceneCanvasProps {
   cameraFov?: number;
   toneMappingExposure?: number;
   backgroundColor?: string;
+  renderOnDemand?: boolean;
+  onContextLost?: () => void;
   children: ReactNode;
 }
 
@@ -80,6 +82,8 @@ export function SceneCanvas({
   cameraFov = 36,
   toneMappingExposure = 1.16,
   backgroundColor = '#090B0E',
+  renderOnDemand = false,
+  onContextLost,
   children,
 }: SceneCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -136,7 +140,7 @@ export function SceneCanvas({
     >
       <Canvas
         dpr={quality.dpr}
-        frameloop={active ? 'always' : 'never'}
+        frameloop={active ? (renderOnDemand ? 'demand' : 'always') : 'never'}
         shadows={quality.shadows}
         camera={{
           position: cameraPosition,
@@ -163,7 +167,10 @@ export function SceneCanvas({
       >
         <color attach="background" args={[backgroundColor]} />
         <TelemetryProbe />
-        <CleanupLifecycle onContextLost={() => setContextLost(true)} />
+        <CleanupLifecycle onContextLost={() => {
+          setContextLost(true);
+          onContextLost?.();
+        }} />
         <Suspense fallback={null}>{children}</Suspense>
       </Canvas>
 

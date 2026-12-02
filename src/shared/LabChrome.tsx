@@ -7,7 +7,7 @@ import { telemetryStore, TelemetrySnapshot } from '../core/telemetry';
 import { ViewportState } from '../core/useViewport';
 
 interface LabChromeProps {
-  conceptCode: 'A' | 'B' | 'C';
+  conceptCode: 'A' | 'B' | 'C' | 'D';
   conceptTitle: string;
   qualityMode: QualityMode;
   resolvedQuality: ResolvedQuality;
@@ -20,8 +20,9 @@ interface LabChromeProps {
 
 const CONCEPTS = [
   { code: 'A', label: 'EMERGENCE', path: '/emergence' },
-  { code: 'B', label: 'LIQUID GENESIS', path: '/liquid-genesis' },
-  { code: 'C', label: 'CHROME CHAMBER', path: '/chrome-chamber' },
+  { code: 'B', label: 'LIQUID', path: '/liquid-genesis' },
+  { code: 'C', label: 'CHAMBER', path: '/chrome-chamber' },
+  { code: 'D', label: 'CINEMATIC', path: '/cinematic' },
 ] as const;
 
 const QUALITY_ORDER: QualityMode[] = ['auto', 'high', 'balanced', 'lite'];
@@ -137,7 +138,7 @@ export function LabChrome({
                   background: active ? 'var(--ice-white)' : 'transparent',
                   transition: 'background 0.25s ease, color 0.25s ease',
                   borderRight:
-                    item.code !== 'C' ? '1px solid var(--hairline)' : 'none',
+                    item.code !== 'D' ? '1px solid var(--hairline)' : 'none',
                   whiteSpace: 'nowrap',
                 }}
               >

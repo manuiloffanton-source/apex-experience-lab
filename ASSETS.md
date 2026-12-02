@@ -31,6 +31,8 @@ This document catalogs every visual asset evaluated and integrated into **APEX â
 | **Board-Formed Dark Concrete** | `src/core/studioTextures.ts` (procedural) | Architectural concrete albedo & roughness maps for Concept C (*The Chrome Chamber*). |
 | **Metallic Flake Micro-Normal** | `src/core/studioTextures.ts` (procedural) | Subtle sub-clearcoat metallic flake sparkle on Porsche GT Silver bodywork. |
 | **Studio Small 09 (Reference HDRI)** | Poly Haven (`public/hdri/studio_small_09_1k.hdr`, **CC0 1.0**) | Retained as verified CC0 studio reference asset. |
+| **Liquid Chrome Transition Ribbon** | `src/concepts/cinematic/LiquidChromeBlade.tsx` (procedural GLSL) | Sculpted aerodynamic metallic ribbon with analytical finite-difference normals bridging Act 03 â†’ Act 04. |
+| **Optional Ambient Soundscape** | `src/concepts/cinematic/soundscape.ts` (procedural Web Audio API) | Zero-dependency royalty-free low-frequency architectural room tone, scroll-velocity air shimmer, and damped titanium act chimes (OFF by default). |
 
 ---
 

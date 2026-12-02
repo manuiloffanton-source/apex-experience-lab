@@ -14,6 +14,9 @@ const LiquidGenesisConcept = lazy(
 const ChromeChamberConcept = lazy(
   () => import('./concepts/chrome-chamber/ChromeChamberConcept')
 );
+const CinematicConcept = lazy(
+  () => import('./concepts/cinematic/CinematicConcept')
+);
 
 function RouteLoadingScreen() {
   return (
@@ -56,12 +59,29 @@ export function App() {
     [qualityMode, viewport.isMobile, viewport.prefersReducedMotion, webglSupported]
   );
 
+  const defaultToCinematic = import.meta.env.VITE_DEFAULT_ROUTE === '/cinematic';
+
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Suspense fallback={<RouteLoadingScreen />}>
         <Routes>
           <Route
             path="/"
+            element={
+              defaultToCinematic ? (
+                <Navigate to="/cinematic" replace />
+              ) : (
+                <LabIndex
+                  qualityMode={qualityMode}
+                  resolvedQuality={resolvedQuality}
+                  onQualityChange={setQualityMode}
+                  viewport={viewport}
+                />
+              )
+            }
+          />
+          <Route
+            path="/lab"
             element={
               <LabIndex
                 qualityMode={qualityMode}
@@ -97,6 +117,17 @@ export function App() {
             path="/chrome-chamber"
             element={
               <ChromeChamberConcept
+                qualityMode={qualityMode}
+                resolvedQuality={resolvedQuality}
+                onQualityChange={setQualityMode}
+                viewport={viewport}
+              />
+            }
+          />
+          <Route
+            path="/cinematic"
+            element={
+              <CinematicConcept
                 qualityMode={qualityMode}
                 resolvedQuality={resolvedQuality}
                 onQualityChange={setQualityMode}

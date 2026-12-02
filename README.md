@@ -1,27 +1,36 @@
 # APEX — BEYOND THE SURFACE
 
-**Phase 01 — Experience Lab** (`Liquid Chrome / Photorealism / Immersive Automotive Experience`)
+**Liquid Chrome × Photorealism × Scroll-Driven Automotive Cinematography**
 
-### Live Site
+### Live Publications
 
-**https://manuiloffanton-source.github.io/apex-experience-lab/**
-
-- **Experience Lab Hub:** https://manuiloffanton-source.github.io/apex-experience-lab/
-- **Concept A — Emergence:** https://manuiloffanton-source.github.io/apex-experience-lab/emergence
-- **Concept B — Liquid Genesis:** https://manuiloffanton-source.github.io/apex-experience-lab/liquid-genesis
-- **Concept C — The Chrome Chamber:** https://manuiloffanton-source.github.io/apex-experience-lab/chrome-chamber
+- **Phase 02 — Concept D (`The Art of Perfection`, standalone preview):** https://manuiloffanton-source.github.io/apex-experience-lab/phase-02/
+- **Phase 01 — Experience Lab Hub (preserved):** https://manuiloffanton-source.github.io/apex-experience-lab/
+  - **Concept A — Emergence:** https://manuiloffanton-source.github.io/apex-experience-lab/emergence
+  - **Concept B — Liquid Genesis:** https://manuiloffanton-source.github.io/apex-experience-lab/liquid-genesis
+  - **Concept C — The Chrome Chamber:** https://manuiloffanton-source.github.io/apex-experience-lab/chrome-chamber
 
 ---
 
-## Overview
+## Concepts & Architecture
 
-An experimental creative-development laboratory validating three isolated flagship web directions for the **APEX** luxury automotive detailing studio, built with React, TypeScript, Vite, Three.js, React Three Fiber, Drei, GSAP + ScrollTrigger, and Motion for React.
+### Phase 02 — Concept D: The Art of Perfection (`/cinematic`)
+Branch: `phase-02-cinematic`
+A continuous 6-act scroll-driven automotive commercial film starring the **Porsche 911 Turbo S (992)** in **GT Silver Metallic / Liquid Chrome**, engineered with Three.js (`AgX` tone mapping), React Three Fiber, GSAP ScrollTrigger (`1:1` native scroll), Motion for React, Quaternion SLERP camera splines, and optional procedural Web Audio sound design:
 
-## Concepts
+1. **ACT 01 — THE AWAKENING (`0–12%`)**: Studio silk light reveal, physically occluded spatial `APEX` wordmark behind the roofline (`BEYOND THE SURFACE.`).
+2. **ACT 02 — THE PERSPECTIVE (`12–30%`)**: Low crouched orbital sweep around the front splitter and 4-point PDLS Matrix LED headlights (`PRECISION IN EVERY DETAIL.`).
+3. **ACT 03 — THE SURFACE (`30–48%`)**: 85mm macro clearcoat glide across fender & hood + sculpted GLSL `LiquidChromeBlade` transition (`BEAUTY IS IN THE DETAILS.`).
+4. **ACT 04 — THE PRECISION (`48–63%`)**: Wheel-level tracking across the 20" forged center-lock rim, 420mm PCCB ceramic rotor & Turbo S side intercooler scoop (`ENGINEERED TO PERFECTION.`).
+5. **ACT 05 — THE CHARACTER (`63–80%`)**: Dramatic rear 3/4 unveiling the active rear wing, wide rear hips, quad exhausts, and full-width ruby-crimson 992 lightbar (`CHARACTER WITHOUT COMPROMISE.`).
+6. **ACT 06 — THE ATELIER (`80–100%`)**: Wide 28mm pull-back revealing the monumental brutalist dark concrete & brushed steel gallery vault (`PERFECTION IS A STANDARD.`).
 
-- **Concept A — Emergence (`/emergence`)**: Pitch-dark obsidian studio where animated feathered silk `<Lightformer>` softbox scrims reveal a 424k-triangle, 47-texture **Porsche 911 Turbo S (992)** in GT Silver Liquid Chrome strictly through moving reflections, framed against physically occluded spatial `APEX` typography.
-- **Concept B — Liquid Genesis (`/liquid-genesis`)**: Sculptural twisted molten-chrome monolith with analytical finite-difference GLSL surface normals transitioning via a scroll-choreographed optical specular horizon match cut onto automotive coachwork.
-- **Concept C — The Chrome Chamber (`/chrome-chamber`)**: Monumental brutalist dark concrete & brushed graphite gallery vault with recessed linear skylight baffles, circular machined titanium plinth, calibrated obsidian mirror floor, and 5 curated architectural camera axes.
+### Phase 01 — Preserved Lab Prototypes
+- **Concept A — Emergence (`/emergence`)**
+- **Concept B — Liquid Genesis (`/liquid-genesis`)**
+- **Concept C — The Chrome Chamber (`/chrome-chamber`)**
+
+---
 
 ## Quick Start
 
@@ -30,14 +39,17 @@ npm install
 npm run dev
 ```
 
+Visit `http://127.0.0.1:5173/cinematic` for Concept D or `http://127.0.0.1:5173/` for the Experience Lab hub.
+
 Production build:
 
 ```bash
-npm run build
+npx tsc -b && npx vite build
 npm run preview
 ```
 
 ## Documentation
 
-- [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) — Architecture, animation boundaries, mobile-first & performance design.
-- [ASSETS.md](./ASSETS.md) — 3D vehicle inspection, embedded PBR textures, self-hosted Draco decoder, and CC BY 4.0 / CC0 licensing registry.
+- [PHASE_02_IMPLEMENTATION_PLAN.md](./PHASE_02_IMPLEMENTATION_PLAN.md) — Phase 02 6-act cinematography map, desktop/mobile spline architecture & constraints.
+- [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) — Phase 01 Experience Lab architecture.
+- [ASSETS.md](./ASSETS.md) — 3D vehicle inspection, 47 PBR textures, procedural studio maps, Web Audio soundscape & CC BY 4.0 / CC0 licensing registry.
