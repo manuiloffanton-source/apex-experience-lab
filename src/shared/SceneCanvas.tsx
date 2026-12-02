@@ -60,7 +60,6 @@ function CleanupLifecycle({ onContextLost }: { onContextLost: () => void }) {
     dom.addEventListener('webglcontextlost', handleLost, false);
     return () => {
       dom.removeEventListener('webglcontextlost', handleLost, false);
-      // Explicitly release GPU buffers on route transition
       gl.renderLists?.dispose();
     };
   }, [gl, onContextLost]);
@@ -68,12 +67,18 @@ function CleanupLifecycle({ onContextLost }: { onContextLost: () => void }) {
   return null;
 }
 
+/**
+ * Subtle SVG optical sensor grain data URI (zero external requests, eliminates 8-bit dark gradient banding)
+ */
+const FILM_GRAIN_SVG =
+  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
+
 export function SceneCanvas({
   conceptId,
   quality,
   cameraPosition = [4.2, 1.35, 4.6],
   cameraFov = 36,
-  toneMappingExposure = 1.1,
+  toneMappingExposure = 1.16,
   backgroundColor = '#090B0E',
   children,
 }: SceneCanvasProps) {
@@ -146,12 +151,13 @@ export function SceneCanvas({
           stencil: false,
           depth: true,
           preserveDrawingBuffer: captureMode,
-          toneMapping: THREE.ACESFilmicToneMapping,
+          // AgX filmic tone mapping (Blender 4 standard) for natural metallic highlight roll-off
+          toneMapping: THREE.AgXToneMapping,
           toneMappingExposure,
         }}
         onCreated={({ gl }) => {
           gl.outputColorSpace = THREE.SRGBColorSpace;
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
+          gl.toneMapping = THREE.AgXToneMapping;
           gl.toneMappingExposure = toneMappingExposure;
         }}
       >
@@ -160,6 +166,32 @@ export function SceneCanvas({
         <CleanupLifecycle onContextLost={() => setContextLost(true)} />
         <Suspense fallback={null}>{children}</Suspense>
       </Canvas>
+
+      {/* Delicate cinema optical vignette (frames focus naturally onto vehicle) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          background:
+            'radial-gradient(ellipse 76% 70% at 50% 48%, rgba(9,11,14,0) 56%, rgba(5,6,8,0.46) 100%)',
+        }}
+      />
+
+      {/* Ultra-fine 35mm sensor micro-grain (prevents dark banding, adds photographic tactility) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          opacity: 0.032,
+          mixBlendMode: 'overlay',
+          backgroundImage: FILM_GRAIN_SVG,
+          backgroundSize: '160px 160px',
+        }}
+      />
     </div>
   );
 }

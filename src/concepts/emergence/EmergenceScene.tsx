@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -7,6 +7,10 @@ import { ApexVehicle } from '../../shared/ApexVehicle';
 import { SpatialApexBackdrop } from './SpatialApexBackdrop';
 import { ResolvedQuality } from '../../core/quality';
 import { ViewportState } from '../../core/useViewport';
+import {
+  createStudioFloorRoughnessMap,
+  createStudioScrimTexture,
+} from '../../core/studioTextures';
 
 export type LightingStudy = 'silhouette' | 'sweep' | 'studio';
 
@@ -56,6 +60,21 @@ export function EmergenceScene({
   const topKeyLightRef = useRef<THREE.SpotLight>(null);
   const rimSpotRef = useRef<THREE.SpotLight>(null);
 
+  const { scrimTex, floorRoughTex } = useMemo(
+    () => ({
+      scrimTex: createStudioScrimTexture(),
+      floorRoughTex: createStudioFloorRoughnessMap(),
+    }),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      scrimTex.dispose();
+      floorRoughTex.dispose();
+    };
+  }, [scrimTex, floorRoughTex]);
+
   const [introPlaying, setIntroPlaying] = useState(true);
   const [vehicleEnv, setVehicleEnv] = useState(0.2);
   const [headlightVal, setHeadlightVal] = useState(0);
@@ -100,7 +119,7 @@ export function EmergenceScene({
     const state = animRef.current;
 
     const endCam = isPortrait
-      ? { x: 4.45, y: 1.75, z: 7.15, tx: 0, ty: 0.52, tz: 0 }
+      ? { x: 4.95, y: 1.98, z: 8.15, tx: 0, ty: 0.44, tz: 0 }
       : { x: 4.18, y: 1.18, z: 4.98, tx: -0.04, ty: 0.56, tz: 0.05 };
 
     if (viewport.prefersReducedMotion) {
@@ -188,9 +207,9 @@ export function EmergenceScene({
         targetX: endCam.tx,
         targetY: endCam.ty,
         targetZ: endCam.tz,
-        duration: 3.3,
+        duration: 2.55,
         ease: 'power3.inOut',
-      }, 1.1)
+      }, 0.95)
       .to(state, {
         rimIntensity: 2.9,
         fillIntensity: 1.2,
@@ -362,67 +381,95 @@ export function EmergenceScene({
         color="#C4CBD2"
       />
 
-      {/* Sculptural Studio PMREM Environment with Animated Softbox Blades */}
+      {/* Photographic Automotive Studio PMREM Environment with Feathered Silk Softbox Scrims */}
       <Environment
         resolution={quality.envResolution}
         frames={dynamicEnvActive ? Infinity : 1}
-        environmentIntensity={1.0}
+        environmentIntensity={1.08}
       >
-        {/* Subtle dark studio dome base */}
+        {/* Broad Overhead Cyclorama Silk Fill (prevents metallic paint from crushing to flat black) */}
         <Lightformer
           form="rect"
-          intensity={0.22}
-          color="#20262D"
-          position={[0, 6, 0]}
+          intensity={0.55}
+          color="#46505B"
+          position={[0, 7.2, 0]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[18, 18, 1]}
+          scale={[22, 22, 1]}
         />
 
-        {/* Primary Moving Overhead Light Blade — carves crisp Liquid Chrome ribbons across hood & roof */}
+        {/* Primary Moving Overhead Silk Diffusion Softbox — glides velvety photographic highlights across hood & roof */}
         <mesh
           ref={bladeRef}
           position={[-5.5, 4.15, -1.6]}
           rotation={[Math.PI / 2, 0, 0.14]}
         >
-          <planeGeometry args={[1.15, 11.5]} />
-          <meshBasicMaterial color={[4.5, 4.7, 5.0]} toneMapped={false} side={THREE.DoubleSide} />
+          <planeGeometry args={[2.6, 12.5]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[4.4, 4.6, 4.9]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
 
-        {/* Left Rear Sculptural Rim Strip */}
+        {/* Left Rear Sculptural Silk Rim Scrim */}
         <mesh
           ref={rimLeftRef}
-          position={[-6.8, 1.65, -2.2]}
-          rotation={[0, Math.PI / 2.4, 0]}
+          position={[-6.6, 1.75, -1.8]}
+          rotation={[0, Math.PI / 2.35, 0]}
         >
-          <planeGeometry args={[7.5, 0.72]} />
-          <meshBasicMaterial color={[2.2, 2.35, 2.55]} toneMapped={false} side={THREE.DoubleSide} />
+          <planeGeometry args={[9.2, 2.2]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[2.4, 2.55, 2.75]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
 
-        {/* Right Front Low Specular Fill Strip */}
+        {/* Right Front Broad Flank Fill Scrim — reveals wide Turbo S rear hips, side intakes & center-lock wheels */}
         <mesh
           ref={rimRightRef}
-          position={[6.2, 1.25, 3.2]}
+          position={[6.4, 1.55, 2.8]}
           rotation={[0, -Math.PI / 2.2, 0]}
         >
-          <planeGeometry args={[6.4, 0.65]} />
-          <meshBasicMaterial color={[1.1, 1.18, 1.28]} toneMapped={false} side={THREE.DoubleSide} />
+          <planeGeometry args={[9.5, 2.4]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[1.65, 1.75, 1.88]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
         </mesh>
 
-        {/* Crisp Horizon Accent Line for lower body panel reflection */}
+        {/* Low Front Photographic Horizon Fill for crisp front splitter, intake & wheel legibility */}
         <Lightformer
           form="rect"
-          intensity={1.35}
-          color="#D5DCE4"
-          position={[0, 0.48, 7.5]}
+          intensity={1.5}
+          color="#C9D3DD"
+          position={[0.8, 0.72, 7.8]}
           rotation={[0, Math.PI, 0]}
-          scale={[12, 0.22, 1]}
+          scale={[14, 0.85, 1]}
+        />
+
+        {/* Subtle Cool Architectural Side Bounce */}
+        <Lightformer
+          form="rect"
+          intensity={0.72}
+          color="#768492"
+          position={[0, 2.8, -8.5]}
+          rotation={[0, 0, 0]}
+          scale={[14, 2.2, 1]}
         />
       </Environment>
 
       {/* Spatial Architectural Typography Behind Vehicle */}
       <SpatialApexBackdrop opacity={backdropOpacity} isPortrait={isPortrait} />
 
-      {/* Hero Liquid Chrome Sports Car */}
+      {/* Hero Liquid Chrome Porsche 911 Turbo S */}
       <ApexVehicle
         position={[0, 0, 0]}
         rotation={[0, 0.34, 0]}
@@ -432,21 +479,22 @@ export function EmergenceScene({
         aoOpacity={0.95}
       />
 
-      {/* Obsidian Studio Mirror Floor with Calibrated Roughness & Depth Falloff */}
+      {/* Troweled Obsidian Studio Resin Floor with Micro-Roughness Scattering */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
         <planeGeometry args={[36, 36]} />
         <MeshReflectorMaterial
-          mirror={0.48}
+          mirror={0.44}
           blur={quality.reflectorBlur}
           resolution={quality.reflectorResolution}
-          mixBlur={0.9}
-          mixStrength={1.65}
-          roughness={0.82}
+          mixBlur={0.92}
+          mixStrength={1.55}
+          roughness={0.86}
+          roughnessMap={floorRoughTex}
           depthScale={1.05}
           minDepthThreshold={0.45}
           maxDepthThreshold={1.35}
-          color="#090B0E"
-          metalness={0.42}
+          color="#0A0C10"
+          metalness={0.38}
         />
       </mesh>
     </>

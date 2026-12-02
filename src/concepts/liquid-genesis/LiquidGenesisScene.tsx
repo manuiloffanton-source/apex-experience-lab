@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, MeshReflectorMaterial } from '@react-three/drei';
@@ -6,6 +6,10 @@ import { ApexVehicle } from '../../shared/ApexVehicle';
 import { LiquidSculpture } from './LiquidSculpture';
 import { ResolvedQuality } from '../../core/quality';
 import { ViewportState } from '../../core/useViewport';
+import {
+  createStudioFloorRoughnessMap,
+  createStudioScrimTexture,
+} from '../../core/studioTextures';
 
 interface LiquidGenesisSceneProps {
   quality: ResolvedQuality;
@@ -36,9 +40,24 @@ export function LiquidGenesisScene({
   const [vehicleEnv, setVehicleEnv] = useState(1.18);
 
   const camPos = useRef(
-    new THREE.Vector3(isPortrait ? 0.35 : 0.85, 1.24, isPortrait ? 7.15 : 4.95)
+    new THREE.Vector3(isPortrait ? 0.35 : 0.85, 1.24, isPortrait ? 8.35 : 4.95)
   );
   const camTarget = useRef(new THREE.Vector3(0, 1.12, 0));
+
+  const { scrimTex, floorRoughTex } = useMemo(
+    () => ({
+      scrimTex: createStudioScrimTexture(),
+      floorRoughTex: createStudioFloorRoughnessMap(),
+    }),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      scrimTex.dispose();
+      floorRoughTex.dispose();
+    };
+  }, [scrimTex, floorRoughTex]);
 
   useEffect(() => {
     const persp = camera as THREE.PerspectiveCamera;
@@ -138,61 +157,67 @@ export function LiquidGenesisScene({
         color="#C4CBD2"
       />
 
-      {/* Pure Dark Obsidian Studio PMREM Environment — razor-sharp Liquid Chrome blades, zero white floor washout */}
-      <Environment resolution={quality.envResolution} frames={1} environmentIntensity={1.0}>
-        {/* Deep Obsidian Studio Surround */}
+      {/* Feathered Silk Automotive Studio PMREM Environment — velvety photographic reflections */}
+      <Environment resolution={quality.envResolution} frames={1} environmentIntensity={1.06}>
+        {/* Broad Overhead Studio Silk Ambient Dome */}
         <Lightformer
           form="rect"
-          intensity={0.18}
-          color="#1A2027"
-          position={[0, 7, 0]}
+          intensity={0.5}
+          color="#424C57"
+          position={[0, 7.2, 0]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[20, 20, 1]}
+          scale={[22, 22, 1]}
         />
-        {/* Primary Overhead Linear Specular Blade */}
+        {/* Primary Overhead Silk Softbox Scrim */}
+        <mesh position={[0.3, 4.5, 0.6]} rotation={[Math.PI / 2, 0, 0.12]}>
+          <planeGeometry args={[2.5, 12.5]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[4.8, 5.0, 5.3]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        {/* Right Sculptural Flank Silk Scrim */}
+        <mesh position={[6.6, 1.75, 2.4]} rotation={[0, -Math.PI / 2.2, 0]}>
+          <planeGeometry args={[9.5, 2.3]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[2.4, 2.55, 2.7]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        {/* Left Cool Titanium Silk Rim Scrim */}
+        <mesh position={[-6.6, 1.85, -1.8]} rotation={[0, Math.PI / 2.2, 0]}>
+          <planeGeometry args={[9.5, 2.3]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[2.5, 2.65, 2.85]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        {/* Low Front Horizon Fill */}
         <Lightformer
           form="rect"
-          intensity={5.6}
-          color="#F3F5F7"
-          position={[0.3, 4.5, 0.6]}
-          rotation={[Math.PI / 2, 0, 0.12]}
-          scale={[1.15, 11.5, 1]}
-        />
-        {/* Right Sculptural Horizon Ribbon */}
-        <Lightformer
-          form="rect"
-          intensity={2.8}
-          color="#DCE3EA"
-          position={[6.8, 1.7, 2.4]}
-          rotation={[0, -Math.PI / 2.2, 0]}
-          scale={[8.2, 0.45, 1]}
-        />
-        {/* Left Cool Titanium Rim Strip */}
-        <Lightformer
-          form="rect"
-          intensity={3.1}
-          color="#B9C4CE"
-          position={[-6.8, 1.85, -1.8]}
-          rotation={[0, Math.PI / 2.2, 0]}
-          scale={[8.5, 0.55, 1]}
-        />
-        {/* Low Front Hairline Horizon Reflection */}
-        <Lightformer
-          form="rect"
-          intensity={1.9}
-          color="#F3F5F7"
-          position={[0, 0.62, 7.6]}
+          intensity={1.6}
+          color="#CFD9E2"
+          position={[0.6, 0.72, 7.8]}
           rotation={[0, Math.PI, 0]}
-          scale={[13, 0.2, 1]}
+          scale={[14, 0.75, 1]}
         />
         {/* Subtle Back Architectural Accent */}
         <Lightformer
           form="rect"
-          intensity={1.4}
-          color="#8E9CA8"
-          position={[0, 2.6, -7.5]}
+          intensity={1.1}
+          color="#82909E"
+          position={[0, 2.6, -7.8]}
           rotation={[0, 0, 0]}
-          scale={[9, 0.32, 1]}
+          scale={[11, 1.6, 1]}
         />
       </Environment>
 
@@ -204,32 +229,33 @@ export function LiquidGenesisScene({
         reducedMotion={viewport.prefersReducedMotion}
       />
 
-      {/* Act III: Engineered Automotive Surface (Front 3/4 facing hero camera) */}
+      {/* Act III: Engineered Automotive Surface (Porsche 911 Turbo S) */}
       <ApexVehicle
         position={[0, 0, 0]}
         rotation={[0, 0.28, 0]}
         visible={stage === 'vehicle'}
         envIntensity={vehicleEnv}
         headlightIntensity={vehicleHeadlight}
-        taillightIntensity={0.65}
-        aoOpacity={0.92}
+        taillightIntensity={1.1}
+        aoOpacity={0.94}
       />
 
-      {/* Obsidian Studio Reflection Floor */}
+      {/* Troweled Obsidian Studio Resin Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
         <planeGeometry args={[36, 36]} />
         <MeshReflectorMaterial
-          mirror={0.46}
+          mirror={0.44}
           blur={quality.reflectorBlur}
           resolution={quality.reflectorResolution}
           mixBlur={0.92}
           mixStrength={1.5}
-          roughness={0.82}
+          roughness={0.86}
+          roughnessMap={floorRoughTex}
           depthScale={1.0}
           minDepthThreshold={0.45}
           maxDepthThreshold={1.35}
-          color="#090B0E"
-          metalness={0.45}
+          color="#0A0C10"
+          metalness={0.4}
         />
       </mesh>
     </>

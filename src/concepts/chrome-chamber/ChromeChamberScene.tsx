@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -8,6 +8,7 @@ import { ApexVehicle } from '../../shared/ApexVehicle';
 import { ChamberArchitecture } from './ChamberArchitecture';
 import { ResolvedQuality } from '../../core/quality';
 import { ViewportState } from '../../core/useViewport';
+import { createStudioScrimTexture } from '../../core/studioTextures';
 
 export type ChamberAngleId = 'hero' | 'front' | 'profile' | 'rear' | 'axis';
 
@@ -30,8 +31,8 @@ export const CHAMBER_ANGLES: ChamberAnglePreset[] = [
     shortLabel: 'HERO',
     lens: '35MM',
     desktopPos: [4.45, 1.38, 5.15],
-    mobilePos: [5.35, 2.05, 8.15],
-    target: [0, 0.58, 0],
+    mobilePos: [5.65, 2.15, 8.95],
+    target: [0, 0.56, 0],
     desktopFov: 36,
     mobileFov: 44,
   },
@@ -102,6 +103,13 @@ export function ChromeChamberScene({
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const isTransitioningRef = useRef(false);
   const isPortrait = viewport.isMobile || viewport.isPortrait;
+  const scrimTex = useMemo(() => createStudioScrimTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      scrimTex.dispose();
+    };
+  }, [scrimTex]);
 
   // Cinematic entry glide on mount & replay
   useEffect(() => {
@@ -250,85 +258,94 @@ export function ChromeChamberScene({
         color="#E2E8EE"
       />
 
-      {/* Chamber-Matched Pure Architectural PMREM Reflection Rig (mirrors the real skylight baffles & slits) */}
-      <Environment resolution={quality.envResolution} frames={1} environmentIntensity={1.0}>
-        {/* Subtle dark vault ceiling base */}
+      {/* Chamber-Matched Architectural PMREM Reflection Rig with Feathered Skylight Diffusers */}
+      <Environment resolution={quality.envResolution} frames={1} environmentIntensity={1.08}>
+        {/* Soft architectural concrete ceiling fill (gives rich metallic midtones on GT Silver bodywork) */}
         <Lightformer
           form="rect"
-          intensity={0.22}
-          color="#1B2128"
-          position={[0, 7, 0]}
+          intensity={0.56}
+          color="#46505C"
+          position={[0, 7.2, 0]}
           rotation={[Math.PI / 2, 0, 0]}
           scale={[22, 26, 1]}
         />
         {/* Linear architectural skylight reflections matching physical ceiling coffers */}
         {[-6.8, -3.4, 0, 3.4, 6.8].map((z) => (
-          <Lightformer
+          <mesh
             key={`lf-bay-${z}`}
-            form="rect"
-            intensity={3.6}
-            color="#F3F5F7"
-            position={[0, 5.8, z]}
+            position={[0, 5.75, z]}
             rotation={[Math.PI / 2, 0, 0]}
-            scale={[9.5, 0.52, 1]}
-          />
+          >
+            <planeGeometry args={[10.5, 1.35]} />
+            <meshBasicMaterial
+              map={scrimTex}
+              color={[3.6, 3.75, 3.95]}
+              transparent
+              toneMapped={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
         ))}
         {/* Vertical architectural wall slits */}
         <Lightformer
           form="rect"
-          intensity={2.1}
-          color="#C4CBD2"
+          intensity={2.2}
+          color="#C8D0D8"
           position={[-3.4, 2.4, -10]}
           rotation={[0, 0, 0]}
-          scale={[0.25, 5.2, 1]}
+          scale={[0.35, 5.4, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={2.1}
-          color="#C4CBD2"
+          intensity={2.2}
+          color="#C8D0D8"
           position={[3.4, 2.4, -10]}
           rotation={[0, 0, 0]}
-          scale={[0.25, 5.2, 1]}
+          scale={[0.35, 5.4, 1]}
         />
-        {/* Side architectural horizon rims */}
+        {/* Broad side architectural silk bounce panels */}
+        <mesh position={[7.4, 1.8, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <planeGeometry args={[14, 2.5]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[2.0, 2.1, 2.25]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        <mesh position={[-7.4, 1.8, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <planeGeometry args={[14, 2.5]} />
+          <meshBasicMaterial
+            map={scrimTex}
+            color={[2.0, 2.1, 2.25]}
+            transparent
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+        {/* Front architectural bounce strip for intake & wheel definition */}
         <Lightformer
           form="rect"
-          intensity={1.9}
-          color="#C4CBD2"
-          position={[7.5, 1.5, 0]}
-          rotation={[0, -Math.PI / 2, 0]}
-          scale={[12, 0.42, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={1.9}
-          color="#C4CBD2"
-          position={[-7.5, 1.5, 0]}
-          rotation={[0, Math.PI / 2, 0]}
-          scale={[12, 0.42, 1]}
-        />
-        {/* Subtle front architectural bounce strip */}
-        <Lightformer
-          form="rect"
-          intensity={1.45}
+          intensity={1.65}
           color="#DCE3EA"
-          position={[0, 0.72, 9.5]}
+          position={[0, 0.85, 9.5]}
           rotation={[0, Math.PI, 0]}
-          scale={[11, 0.28, 1]}
+          scale={[13, 1.1, 1]}
         />
       </Environment>
 
       {/* Monumental Brutalist Chamber */}
       <ChamberArchitecture quality={quality} />
 
-      {/* Hero Liquid Chrome Sports Car Centered on Machined Plinth */}
+      {/* Hero Liquid Chrome Porsche 911 Turbo S Centered on Machined Plinth */}
       <ApexVehicle
         position={[0, 0, 0]}
         rotation={[0, 0.12, 0]}
         envIntensity={1.18}
-        headlightIntensity={1.65}
-        taillightIntensity={0.85}
-        aoOpacity={0.94}
+        headlightIntensity={1.9}
+        taillightIntensity={1.25}
+        aoOpacity={0.95}
       />
 
       {/* Tightly Constrained Damped Cinema Orbit Controls (zero wall/floor clipping) */}

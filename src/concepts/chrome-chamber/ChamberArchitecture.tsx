@@ -2,6 +2,10 @@ import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { MeshReflectorMaterial } from '@react-three/drei';
 import { ResolvedQuality } from '../../core/quality';
+import {
+  createArchitecturalConcreteMap,
+  createStudioFloorRoughnessMap,
+} from '../../core/studioTextures';
 
 interface ChamberArchitectureProps {
   quality: ResolvedQuality;
@@ -12,75 +16,90 @@ const CEILING_LIGHT_Z = [-6.8, -3.4, 0.0, 3.4, 6.8];
 
 /**
  * Monumental brutalist architectural sanctuary:
- * Dark brushed graphite monolith columns, recessed geometric linear ceiling light baffles,
- * circular machined titanium plinth inlay, and calibrated dark obsidian mirror floor.
+ * Board-formed dark architectural concrete monolith columns, recessed geometric
+ * linear ceiling skylight baffles, circular machined titanium plinth inlay,
+ * and micro-textured dark obsidian resin floor.
  */
 export function ChamberArchitecture({ quality }: ChamberArchitectureProps) {
-  const materials = useMemo(() => {
+  const { materials, textures } = useMemo(() => {
+    const concreteMaps = createArchitecturalConcreteMap();
+    const floorRoughMap = createStudioFloorRoughnessMap();
+
     const concreteDark = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#13171D'),
-      roughness: 0.78,
-      metalness: 0.16,
-      envMapIntensity: 0.55,
+      color: new THREE.Color('#8C949D'),
+      map: concreteMaps.map,
+      roughnessMap: concreteMaps.roughnessMap,
+      roughness: 0.92,
+      metalness: 0.08,
+      envMapIntensity: 0.45,
     });
 
     const graphiteTrim = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#20262D'),
-      roughness: 0.42,
-      metalness: 0.68,
-      envMapIntensity: 0.9,
+      color: new THREE.Color('#272E37'),
+      roughness: 0.36,
+      metalness: 0.78,
+      envMapIntensity: 1.0,
     });
 
     const brushedTitanium = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#8E9AA4'),
-      roughness: 0.24,
+      color: new THREE.Color('#9AA6B0'),
+      roughness: 0.22,
       metalness: 0.94,
-      clearcoat: 0.4,
-      envMapIntensity: 1.25,
+      clearcoat: 0.45,
+      envMapIntensity: 1.35,
     });
 
     const recessedLight = new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#E8EEF4'),
+      color: new THREE.Color('#EDF2F8'),
       toneMapped: false,
     });
 
     const wallSlitLight = new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#9AA7B2'),
+      color: new THREE.Color('#ABB7C2'),
       toneMapped: false,
     });
 
     return {
-      concreteDark,
-      graphiteTrim,
-      brushedTitanium,
-      recessedLight,
-      wallSlitLight,
+      materials: {
+        concreteDark,
+        graphiteTrim,
+        brushedTitanium,
+        recessedLight,
+        wallSlitLight,
+      },
+      textures: {
+        concreteColor: concreteMaps.map,
+        concreteRough: concreteMaps.roughnessMap,
+        floorRoughMap,
+      },
     };
   }, []);
 
   useEffect(() => {
     return () => {
       Object.values(materials).forEach((m) => m.dispose());
+      Object.values(textures).forEach((t) => t.dispose());
     };
-  }, [materials]);
+  }, [materials, textures]);
 
   return (
     <group>
-      {/* Reflective Obsidian Gallery Floor */}
+      {/* Micro-Textured Reflective Obsidian Resin Gallery Floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
         <planeGeometry args={[42, 42]} />
         <MeshReflectorMaterial
-          mirror={0.54}
+          mirror={0.48}
           blur={quality.reflectorBlur}
           resolution={quality.reflectorResolution}
-          mixBlur={0.85}
+          mixBlur={0.88}
           mixStrength={1.55}
-          roughness={0.72}
+          roughness={0.82}
+          roughnessMap={textures.floorRoughMap}
           depthScale={1.0}
           minDepthThreshold={0.45}
           maxDepthThreshold={1.4}
           color="#0C0F14"
-          metalness={0.5}
+          metalness={0.44}
         />
       </mesh>
 

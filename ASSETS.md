@@ -8,52 +8,40 @@ This document catalogs every visual asset evaluated and integrated into **APEX �
 
 | Field | Details |
 | --- | --- |
-| **Asset Name** | Porsche 911 Carrera 4S (991) Coupe (`porsche-911.glb`) |
-| **Local Path** | `public/models/porsche-911.glb` (`3.55 MB`) |
-| **Original Author** | **Karol Miklas** (Sketchfab — industry benchmark automotive study popularized by the Poimandres / React Three Fiber community) |
+| **Asset Name** | Porsche 911 Turbo S (992) Coupe (`porsche-911-turbo-s.glb`) |
+| **Local Path** | `public/models/porsche-911-turbo-s.glb` (`5.1 MB` Draco-compressed from `22.78 MB` raw glTF) |
+| **Original Author** | **3D Cars Studio** (`https://sketchfab.com/3DC_STUDIO`) — `https://sketchfab.com/3d-models/porsche-911-turbo-s-081cf9a708bb4b8b8f14d55b56ffdfe9` |
 | **License** | **Creative Commons Attribution 4.0 International (CC BY 4.0)** — https://creativecommons.org/licenses/by/4.0/ |
-| **Portfolio Usage Rights** | Permitted for public portfolio demonstration and adaptation with attribution to **Karol Miklas** and non-affiliation trademark disclaimer. |
-| **Format & Compression** | glTF 2.0 Binary (`.glb`) with `KHR_draco_mesh_compression` & `KHR_materials_clearcoat` |
-| **Geometry Inspection** | **652,573 triangles**, **369,605 vertices**, **44 meshes**, **82 nodes** — full closed-coupe sculpted bodywork, multi-spoke forged rims with brake calipers, oval xenon projector headlights with crystal glass lenses, horizontal LED DRL bars, rear decklid cooling slats, full-width rear taillight bar, quad chrome exhausts, full cabin interior, badging, and underbody. |
-| **Embedded PBR Textures** | **8 embedded PBR maps**: `rubber_normal` (`491 KB` — authentic tire tread & Michelin sidewall geometry), `rubber_metallicRoughness` (`245 KB`), `tex_shiny_baseColor` (`507 KB`) + `tex_shiny_emissive` (`70 KB` — headlight/taillight optics & trim), `logo_baseColor` (`196 KB`), `paint_metallicRoughness` (`160 KB`), `license_baseColor` (`152 KB`) + `license_normal` (`45 KB`). |
-| **PBR Recalibration** | Upgraded in `ApexVehicle.tsx` with APEX Liquid Chrome Argento Titanium multi-coat clearcoat (`metalness: 0.91`, `clearcoat: 1.0`, `clearcoatRoughness: 0.024`), smoked architectural cabin glass, crystal optical headlight lenses, and stripped embedded Blender `Hemi` lights + floor `Plane` for pure obsidian studio reflections. |
-| **Browser Readiness** | Excellent (`3.55 MB` Draco-compressed, decoded locally via `public/draco/`). |
+| **Portfolio Usage Rights** | Permitted for public portfolio demonstration and adaptation with attribution to **3D Cars Studio** and non-affiliation trademark disclaimer. |
+| **Format & Compression** | glTF 2.0 Binary (`.glb`) packed with `@gltf-transform/cli` (`KHR_draco_mesh_compression`, Edgebreaker) |
+| **Geometry Inspection** | **423,947 triangles**, **79 meshes**, **38 dedicated material slots** — authentic widebody Porsche 911 Turbo S coupe, active rear wing, wide rear intercooler air intakes, 4-point PDLS Matrix LED headlights, full-width 3D crimson rear lightbar, diamond-cut center-lock 20"/21" alloy wheels, PCCB brake rotors & calipers, quad Turbo exhausts, windshield frit dots, and full perforated-leather + carbon-fiber interior. |
+| **Embedded PBR Textures** | **47 embedded PBR maps** preserved intact: `hedlights_grid_normal`, `headlights_pattern_normal`, `LOGO1_normal`, `leather_perforated_normal/specular/metallicRoughness`, `leather_seam_normal`, `belts_normal`, `interior_grid_normal`, `upholstery_normal`, brake discs, tires, reflectors, and glazing details. |
+| **Photorealistic Lookdev Calibration** | Calibrated in `ApexVehicle.tsx` with Porsche **GT Silver Metallic / Liquid Chrome** multi-coat lacquer (`metalness: 0.76`, `roughness: 0.175`, `clearcoat: 1.0`, `clearcoatRoughness: 0.022` + procedural metallic flake micro-normal map), Blender 4 **`THREE.AgXToneMapping`**, feathered studio silk diffusion scrims, and micro-textured obsidian resin / board-formed concrete studio surfaces. |
+| **Browser Readiness** | Excellent (`5.1 MB` single Draco `.glb`, decoded locally via `public/draco/`). |
 | **Trademark Notice** | Displayed strictly as an illustrative automotive visualization study for a non-commercial design/engineering portfolio. No affiliation with or endorsement by Dr. Ing. h.c. F. Porsche AG is implied. |
 
 ---
 
-## 2. Studio Lighting & Environment Assets
+## 2. Procedural Studio Textures & Lighting
 
-| Field | Details |
-| --- | --- |
-| **Primary Reflection Rig** | Custom procedural **Obsidian Studio PMREM `<Environment>`** with sculpted `<Lightformer>` softbox blades and architectural ceiling coffers — zero white-floor washout. |
-| **Reference Studio HDRI** | `Studio Small 09` (`public/hdri/studio_small_09_1k.hdr`, `1.5 MB`) — Poly Haven (https://polyhaven.com/a/studio_small_09), **CC0 1.0 Public Domain**. |
+| Asset | Source | Role |
+| --- | --- | --- |
+| **Photographic Silk Softbox Scrim** | `src/core/studioTextures.ts` (procedural) | Feathered cosine-gradient overhead & flank diffusion panels eliminating harsh binary CG stripes. |
+| **Troweled Obsidian Studio Resin Floor** | `src/core/studioTextures.ts` (procedural) | FBM micro-roughness scattering map for realistic studio flooring reflections. |
+| **Board-Formed Dark Concrete** | `src/core/studioTextures.ts` (procedural) | Architectural concrete albedo & roughness maps for Concept C (*The Chrome Chamber*). |
+| **Metallic Flake Micro-Normal** | `src/core/studioTextures.ts` (procedural) | Subtle sub-clearcoat metallic flake sparkle on Porsche GT Silver bodywork. |
+| **Studio Small 09 (Reference HDRI)** | Poly Haven (`public/hdri/studio_small_09_1k.hdr`, **CC0 1.0**) | Retained as verified CC0 studio reference asset. |
 
 ---
 
 ## 3. Draco Geometry Decoder (Self-Hosted)
 
-| Field | Details |
-| --- | --- |
-| **Asset Name** | Google Draco glTF Decoder (`draco_decoder.wasm`, `draco_wasm_wrapper.js`, `draco_decoder.js`) |
-| **Local Path** | `public/draco/` (copied from `three/examples/jsm/libs/draco/gltf/`) |
-| **License** | **Apache License 2.0** (Google Draco) / **MIT** (Three.js distribution) |
-| **Purpose** | Deterministic, zero-CDN-failure client-side decoding of `porsche-911.glb`. |
+- **Location:** `public/draco/` (`draco_decoder.wasm`, `draco_wasm_wrapper.js`, `draco_decoder.js`)
+- **License:** Apache 2.0 (Google Draco) / MIT (Three.js)
 
 ---
 
-## 4. Engine-Captured Photorealistic Fallback Stills
+## 4. Asset Evolution Log
 
-| Asset | Local Path | Usage |
-| --- | --- | --- |
-| Concept A Studio Still | `public/fallbacks/emergence.png` | WebGL-unavailable fallback & Mobile Cinematic Lite mode |
-| Concept B Liquid Chrome Still | `public/fallbacks/liquid-genesis.png` | WebGL-unavailable fallback & Mobile Cinematic Lite mode |
-| Concept C Chrome Chamber Still | `public/fallbacks/chrome-chamber.png` | WebGL-unavailable fallback & Mobile Cinematic Lite mode |
-
----
-
-## 5. Evaluated Alternatives & Asset Upgrade Log
-
-1. **Upgraded from `ferrari.glb` (`358k` tris, 0 embedded textures, open-top Spider) → `porsche-911.glb` (`652,573` tris, 8 embedded PBR/normal textures, closed coupe):** Nearly 2× geometric density, true closed-roof automotive reflections, normal-mapped tire treads/sidewalls, textured multi-element headlight/taillight optics, and far higher close-up realism.
-2. **Evaluated Lamborghini Aventador (`216k` tris, `13.04 MB` uncompressed):** Good detail atlas, but 3× fewer triangles and nearly 4× larger network payload than the Draco-compressed Porsche 911.
-3. **Commercial CAD Models / Blender Cycles:** Paid commercial models were not purchased; Blender is not installed locally (`blender not found`).
+1. `ferrari.glb` (`358k` tris, 0 embedded textures, open Spider) → replaced for lacking closed coupe form and surface micro-textures.
+2. `porsche-911.glb` (`652k` tris, 8 textures, 991 Carrera 4S) → upgraded per user request directly to an authentic **Porsche 911 Turbo S (992)** (`424k` tris, **47 full PBR normal/specular/roughness textures**, active rear wing, side Turbo intercooler intakes, 4-point Matrix LED headlights, perforated leather + carbon interior, CC BY 4.0).

@@ -257,7 +257,7 @@ export function LabIndex({
                 <div>
                   <div className="mono-label">HERO SUBJECT</div>
                   <div style={{ fontSize: 12, color: 'var(--ice-white)', marginTop: 4 }}>
-                    Porsche 911 Carrera 4S · Liquid Chrome
+                    Porsche 911 Turbo S (992) · GT Silver
                   </div>
                 </div>
                 <div>
@@ -456,7 +456,7 @@ export function LabIndex({
           </div>
 
           <div className="mono-label" style={{ fontSize: 9, opacity: 0.72 }}>
-            3D MODEL: PORSCHE 911 CARRERA 4S BY KAROL MIKLAS (CC BY 4.0) · STUDIO PMREM LIGHTING
+            3D MODEL: PORSCHE 911 TURBO S BY 3D CARS STUDIO (CC BY 4.0) · AGX STUDIO PBR
           </div>
         </div>
       </footer>

@@ -19,7 +19,7 @@ An experimental creative-development laboratory validating three isolated flagsh
 
 ## Concepts
 
-- **Concept A — Emergence (`/emergence`)**: Pitch-dark obsidian studio where animated overhead `<Lightformer>` light blades reveal a 652k-triangle Liquid Chrome **Porsche 911 Carrera 4S (991)** strictly through moving reflections, framed against physically occluded spatial `APEX` typography.
+- **Concept A — Emergence (`/emergence`)**: Pitch-dark obsidian studio where animated feathered silk `<Lightformer>` softbox scrims reveal a 424k-triangle, 47-texture **Porsche 911 Turbo S (992)** in GT Silver Liquid Chrome strictly through moving reflections, framed against physically occluded spatial `APEX` typography.
 - **Concept B — Liquid Genesis (`/liquid-genesis`)**: Sculptural twisted molten-chrome monolith with analytical finite-difference GLSL surface normals transitioning via a scroll-choreographed optical specular horizon match cut onto automotive coachwork.
 - **Concept C — The Chrome Chamber (`/chrome-chamber`)**: Monumental brutalist dark concrete & brushed graphite gallery vault with recessed linear skylight baffles, circular machined titanium plinth, calibrated obsidian mirror floor, and 5 curated architectural camera axes.
 
